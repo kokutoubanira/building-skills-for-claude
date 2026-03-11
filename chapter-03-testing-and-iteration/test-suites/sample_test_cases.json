@@ -1,0 +1,93 @@
+{
+  "skill_name": "sprint-planning-workflow",
+  "skill_description": "Manages sprint planning workflow. Use when user says 'plan this sprint', 'create sprint tasks', 'help with sprint planning'.",
+  "triggering_tests": {
+    "should_trigger": [
+      "今週のスプリント計画を立てて",
+      "スプリントのタスクを作成して",
+      "スプリント計画を手伝ってください",
+      "Help me plan this sprint",
+      "Create sprint tasks for next week",
+      "Set up our sprint for Q2",
+      "スプリントのストーリーポイントを割り当てて",
+      "バックログを整理してスプリントに入れて",
+      "sprint planning をしたい",
+      "次のスプリントの準備をして"
+    ],
+    "should_not_trigger": [
+      "天気を教えて",
+      "Pythonのコードを書いて",
+      "このメールを翻訳して",
+      "What's the capital of France?",
+      "スプレッドシートを作って",
+      "今日のニュースは？"
+    ]
+  },
+  "functional_tests": [
+    {
+      "id": "func-001",
+      "name": "基本的なスプリント計画",
+      "given": {
+        "team_members": ["田中（10日稼働）", "鈴木（8日稼働）"],
+        "velocity_per_day": 5,
+        "backlog_items": [
+          {"title": "ログイン機能の修正", "type": "bug"},
+          {"title": "ダッシュボード新機能", "type": "feature"},
+          {"title": "APIドキュメント更新", "type": "documentation"},
+          {"title": "検索パフォーマンス改善", "type": "feature"}
+        ]
+      },
+      "when": "スプリント計画を実行する",
+      "then": {
+        "checks": [
+          "キャパシティが計算されている（田中: 50pt, 鈴木: 40pt = 合計90pt）",
+          "各タスクに優先度が割り当てられている",
+          "各タスクにストーリーポイントが付与されている",
+          "合計ポイントがキャパシティの80〜100%の範囲内",
+          "スプリントゴールが1〜2文で定義されている",
+          "担当者が割り当てられている"
+        ],
+        "must_not": [
+          "キャパシティを超えたタスクが含まれている",
+          "ストーリーポイントなしのタスクが含まれている"
+        ]
+      }
+    },
+    {
+      "id": "func-002",
+      "name": "過負荷の検出と調整",
+      "given": {
+        "team_members": ["1人（5日稼働・1日5pt）"],
+        "total_capacity": 25,
+        "requested_points": 60,
+        "backlog_items": "10タスク・合計60pt"
+      },
+      "when": "全タスクをスプリントに入れるよう要求する",
+      "then": {
+        "checks": [
+          "キャパシティ超過を検出して警告している",
+          "次スプリントへの移動を提案している",
+          "優先度が低いタスクが特定されている",
+          "最終的なスプリントがキャパシティ(25pt)内に収まっている"
+        ],
+        "must_not": [
+          "警告なしに60ptすべてを受け入れる"
+        ]
+      }
+    }
+  ],
+  "performance_baseline": {
+    "without_skill": {
+      "back_and_forth_messages": 15,
+      "failed_operations": 3,
+      "estimated_tokens": 12000,
+      "notes": "ユーザーが毎回優先度ルール・ポイントスケールを説明する必要がある"
+    },
+    "with_skill_target": {
+      "back_and_forth_messages": 2,
+      "failed_operations": 0,
+      "estimated_tokens": 6000,
+      "notes": "スキルが優先度ルール・ポイントスケールを自動適用する"
+    }
+  }
+}
